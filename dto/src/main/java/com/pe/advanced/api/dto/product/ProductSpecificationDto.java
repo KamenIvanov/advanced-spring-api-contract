@@ -18,7 +18,7 @@ public class ProductSpecificationDto extends AbstractEntityDto {
 
     @Schema(description = "The product's weight in grams.", requiredMode = Schema.RequiredMode.REQUIRED)
     @JsonProperty(value = "weight")
-    private Integer weight;
+    private Double weight;
 
     public ProductSpecificationDto() {
         // POJO
@@ -32,11 +32,11 @@ public class ProductSpecificationDto extends AbstractEntityDto {
         this.dimensions = dimensions;
     }
 
-    public Integer getWeight() {
+    public Double getWeight() {
         return weight;
     }
 
-    public void setWeight(Integer weight) {
+    public void setWeight(Double weight) {
         this.weight = weight;
     }
 }

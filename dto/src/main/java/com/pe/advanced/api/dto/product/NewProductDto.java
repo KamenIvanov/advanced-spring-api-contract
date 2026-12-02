@@ -3,6 +3,8 @@ package com.pe.advanced.api.dto.product;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pe.advanced.api.dto.AbstractDto;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
 
@@ -21,22 +23,27 @@ public class NewProductDto extends AbstractDto {
 
     @Schema(description = "The product's name.", requiredMode = Schema.RequiredMode.REQUIRED)
     @JsonProperty(value = "name")
+    @NotBlank
     private String name;
 
     @Schema(description = "The product's stock keeping unit. Unique across all products.", requiredMode = Schema.RequiredMode.REQUIRED)
     @JsonProperty(value = "sku")
+    @NotBlank
     private String sku;
 
     @Schema(description = "The product's price, with two decimal places.", example = "19.99", requiredMode = Schema.RequiredMode.REQUIRED)
     @JsonProperty(value = "price")
+    @NotNull
     private BigDecimal price;
 
     @Schema(description = "The product's dimensions, as width x height x depth in millimetres.", example = "120x80x40")
     @JsonProperty(value = "dimensions")
+    @NotBlank
     private String dimensions;
 
     @Schema(description = "The product's weight in grams.")
     @JsonProperty(value = "weight")
+    @NotNull
     private Integer weight;
 
     public NewProductDto() {
