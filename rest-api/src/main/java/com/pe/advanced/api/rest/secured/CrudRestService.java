@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import jakarta.validation.Valid;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.*;
@@ -48,6 +49,7 @@ public interface CrudRestService<NewDto extends AbstractDto, UpdateDto extends A
     })
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     Dto create(
+            @Valid
             @Parameter(description = "The entity's data.")
             @RequestBody NewDto newDto
     );
@@ -76,6 +78,7 @@ public interface CrudRestService<NewDto extends AbstractDto, UpdateDto extends A
             @Parameter(description = "The identification of the entity being updated.")
             @PathVariable("id") UUID id,
 
+            @Valid
             @Parameter(description = "The entity's new data.")
             @RequestBody UpdateDto updateDto
     );
