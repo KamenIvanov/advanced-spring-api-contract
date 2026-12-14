@@ -187,6 +187,31 @@ class OpenApiDocumentationIT {
         }
     }
 
+    /**
+     * A declared schema replaces the one springdoc would have inferred, which is easy to do by
+     * accident: writing {@code @Schema(defaultValue = "1")} to document a default also throws
+     * away the type, and the parameter arrives in the document as a string.
+     * <p>
+     * That is not cosmetic. A {@code minimum} on a string constrains nothing, and an enumeration
+     * without its values becomes a free-text field in every generated client. The earlier test
+     * asserted the defaults and would have passed through all of it.
+     */
+    @Test
+    void keepsTheTypeOfEveryParameterThatDeclaresItsOwnSchema() {
+        final var catalogue = spec.path("paths").path("/v1/products").path("get");
+
+        for (var name : Set.of("page", "size")) {
+            assertEquals("integer", parameter(catalogue, name).at("/schema/type").asText(),
+                    name + " carries a minimum, which constrains nothing unless it is a number");
+        }
+
+        for (var name : Set.of("sort", "direction")) {
+            final var values = parameter(catalogue, name).at("/schema/enum");
+            assertTrue(values.isArray() && !values.isEmpty(),
+                    name + " is a closed set and the document has to list it");
+        }
+    }
+
     @Test
     void leavesTheAnonymousOperationsWithoutACallerHeader() {
         for (var path : Set.of("/v1/products", "/v1/products/{id}")) {

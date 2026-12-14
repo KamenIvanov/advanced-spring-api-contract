@@ -34,7 +34,7 @@ public @interface DateRange {
     /** The name of the field that ends it. */
     String to();
 
-    String message() default "describes a range that ends before it begins.";
+    String message() default "must not describe a range that ends before it begins.";
 
     Class<?>[] groups() default {};
 

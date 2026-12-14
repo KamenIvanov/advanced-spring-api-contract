@@ -17,7 +17,12 @@ import java.time.Instant;
  * and the filters that only mean something for one kind of thing.
  * <p>
  * The bounds are constraints rather than prose, so the generated document states them as
- * {@code minimum} and {@code maximum} and a client reads them without reading this class.
+ * {@code minimum} and {@code maximum} and a client reads them without reading this class. The
+ * schema spells out its own type, because an explicit {@code @Schema} replaces the one springdoc
+ * would have inferred, and a {@code minimum} on a parameter the document calls a string is a
+ * promise no generator can keep. The type is written out rather than referenced through
+ * {@code implementation}, which resolves the type but discards every other attribute, the
+ * default included.
  * <p>
  * The rule between the two instants is declared here, once, and applies to every subtype. It sits
  * on the class rather than on a field because neither instant is wrong on its own and only their
@@ -31,11 +36,11 @@ import java.time.Instant;
 @DateRange(from = "createdAfter", to = "createdBefore")
 public abstract class AbstractSearchParametersDto {
 
-    @Parameter(description = "The requested page index. The first page is 1.", schema = @Schema(defaultValue = "1"))
+    @Parameter(description = "The requested page index. The first page is 1.", schema = @Schema(type = "integer", format = "int32", defaultValue = "1"))
     @Min(1)
     private Integer page = 1;
 
-    @Parameter(description = "The number of elements on the page.", schema = @Schema(defaultValue = "20"))
+    @Parameter(description = "The number of elements on the page.", schema = @Schema(type = "integer", format = "int32", defaultValue = "20"))
     @Min(1)
     @Max(100)
     private Integer size = 20;

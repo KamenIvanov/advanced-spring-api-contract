@@ -23,15 +23,24 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * between the two instants, which is declared on the parent and applies here without being
  * repeated.
  * <p>
+ * Both enumerations are referenced through {@code implementation}, and that is the only way to
+ * get their values into the document: without a declared schema springdoc describes them as
+ * plain strings, and a generated client offers a free-text field for a closed set. The price is
+ * that {@code implementation} resolves the type and discards everything else, so the default
+ * cannot be declared alongside it and is stated in the description instead. A closed set a
+ * generator can use is worth more than a default only a human reads, but it is a trade rather
+ * than a solution, and the two numbers above avoid it only because a type can be spelled out by
+ * hand where an enumeration cannot.
+ * <p>
  * The defaults are here rather than in the caller. A listing with no arguments is a reasonable
  * request, and answering it with a 400 teaches clients to send boilerplate.
  */
 public class ProductSearchParametersDto extends AbstractSearchParametersDto {
 
-    @Parameter(description = "The field the page is sorted by.", schema = @Schema(defaultValue = "CREATED_AT"))
+    @Parameter(description = "The field the page is sorted by. Defaults to CREATED_AT.", schema = @Schema(implementation = ProductSortOptionDto.class))
     private ProductSortOptionDto sort = ProductSortOptionDto.CREATED_AT;
 
-    @Parameter(description = "The direction the page is sorted in.", schema = @Schema(defaultValue = "DESC"))
+    @Parameter(description = "The direction the page is sorted in. Defaults to DESC.", schema = @Schema(implementation = SortDirectionDto.class))
     private SortDirectionDto direction = SortDirectionDto.DESC;
 
     @Parameter(description = "Text contained in the product's name, case insensitive. Everything matches when it is absent.")
