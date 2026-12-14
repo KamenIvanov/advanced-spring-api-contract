@@ -13,6 +13,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.*;
@@ -36,7 +37,7 @@ public interface ProductsRestService extends CrudRestService<NewProductDto, Upda
             @ApiResponse(responseCode = "401", description = "The caller did not identify itself.", content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ProblemDetail.class)))
     })
     @GetMapping
-    ProductsDto getOwnProducts(@ModelAttribute ProductSearchParametersDto parameters);
+    ProductsDto getOwnProducts(@Valid @ModelAttribute ProductSearchParametersDto parameters);
 
     /**
      * Moves a product through its lifecycle.
