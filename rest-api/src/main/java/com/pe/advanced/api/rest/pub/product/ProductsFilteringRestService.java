@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -43,7 +44,7 @@ public interface ProductsFilteringRestService {
             @ApiResponse(responseCode = "400", description = "Invalid paging or sorting arguments.", content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ProblemDetail.class)))
     })
     @GetMapping
-    ProductsDescriptionsDto getProducts(@ModelAttribute ProductSearchParametersDto parameters);
+    ProductsDescriptionsDto getProducts(@Valid @ModelAttribute ProductSearchParametersDto parameters);
 
     /**
      * Loads one product. The description projection, not the full product: an anonymous

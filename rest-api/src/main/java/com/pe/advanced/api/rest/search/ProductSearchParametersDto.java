@@ -17,21 +17,30 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * description of a query string, which is a fact about the HTTP surface rather than a shape that
  * travels in a body.
  * <p>
+ * What it adds to {@link AbstractSearchParametersDto} is what only a product listing can be
+ * asked: the sort field, which is an enumeration of this resource's columns, and the text to
+ * match a name against. The paging and the creation range are inherited, including the rule
+ * between the two instants, which is declared on the parent and applies here without being
+ * repeated.
+ * <p>
+ * Both enumerations are referenced through {@code implementation}, and that is the only way to
+ * get their values into the document: without a declared schema springdoc describes them as
+ * plain strings, and a generated client offers a free-text field for a closed set. The price is
+ * that {@code implementation} resolves the type and discards everything else, so the default
+ * cannot be declared alongside it and is stated in the description instead. A closed set a
+ * generator can use is worth more than a default only a human reads, but it is a trade rather
+ * than a solution, and the two numbers above avoid it only because a type can be spelled out by
+ * hand where an enumeration cannot.
+ * <p>
  * The defaults are here rather than in the caller. A listing with no arguments is a reasonable
  * request, and answering it with a 400 teaches clients to send boilerplate.
  */
-public class ProductSearchParametersDto {
+public class ProductSearchParametersDto extends AbstractSearchParametersDto {
 
-    @Parameter(description = "The requested page index. The first page is 1.", schema = @Schema(defaultValue = "1"))
-    private Integer page = 1;
-
-    @Parameter(description = "The page's size. The minimum is 1 element and the maximum is 100.", schema = @Schema(defaultValue = "20"))
-    private Integer size = 20;
-
-    @Parameter(description = "The field the page is sorted by.", schema = @Schema(defaultValue = "CREATED_AT"))
+    @Parameter(description = "The field the page is sorted by. Defaults to CREATED_AT.", schema = @Schema(implementation = ProductSortOptionDto.class))
     private ProductSortOptionDto sort = ProductSortOptionDto.CREATED_AT;
 
-    @Parameter(description = "The direction the page is sorted in.", schema = @Schema(defaultValue = "DESC"))
+    @Parameter(description = "The direction the page is sorted in. Defaults to DESC.", schema = @Schema(implementation = SortDirectionDto.class))
     private SortDirectionDto direction = SortDirectionDto.DESC;
 
     @Parameter(description = "Text contained in the product's name, case insensitive. Everything matches when it is absent.")
@@ -39,22 +48,6 @@ public class ProductSearchParametersDto {
 
     public ProductSearchParametersDto() {
         // Bound from the query string
-    }
-
-    public Integer getPage() {
-        return page;
-    }
-
-    public void setPage(Integer page) {
-        this.page = page;
-    }
-
-    public Integer getSize() {
-        return size;
-    }
-
-    public void setSize(Integer size) {
-        this.size = size;
     }
 
     public ProductSortOptionDto getSort() {
