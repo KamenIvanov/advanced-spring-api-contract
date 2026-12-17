@@ -30,6 +30,24 @@ public final class RestUrl {
 
     public static final String SECURED_PRODUCTS = SECURED + "/products";
 
+    /**
+     * The catalogue's categories, readable by anybody: a client has to see them before it can
+     * put anything in one.
+     */
+    public static final String CATEGORIES = APP_VERSION + "/categories";
+
+    public static final String SECURED_CATEGORIES = SECURED + "/categories";
+
+    /**
+     * Appended to a secured category path: the products in it. A caller adds its own products
+     * to a category rather than editing the category, which is why this is a collection under
+     * the category and not a field on it.
+     */
+    public static final String CATEGORY_PRODUCTS = "/{id}/products";
+
+    /** Appended to a secured category path: one product's place in it. */
+    public static final String CATEGORY_PRODUCT = "/{id}/products/{productId}";
+
     /** Appended to a product path: the operation that moves it through its lifecycle. */
     public static final String PRODUCT_STATUS = "/{id}/status";
 
