@@ -5,6 +5,7 @@ import jakarta.validation.Payload;
 
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
+import java.lang.annotation.Repeatable;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
@@ -26,12 +27,13 @@ import java.lang.annotation.Target;
 @Constraint(validatedBy = DateRangeValidator.class)
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
+@Repeatable(DateRange.List.class)
 public @interface DateRange {
 
-    /** The name of the field that begins the range. */
+    /** The name of the property that begins the range. */
     String from();
 
-    /** The name of the field that ends it. */
+    /** The name of the property that ends it. */
     String to();
 
     String message() default "must not describe a range that ends before it begins.";
@@ -39,4 +41,16 @@ public @interface DateRange {
     Class<?>[] groups() default {};
 
     Class<? extends Payload>[] payload() default {};
+
+    /**
+     * One class can describe more than one range, which is why this exists at all: a type with
+     * both a creation range and an update range declares the constraint twice.
+     */
+    @Documented
+    @Target(ElementType.TYPE)
+    @Retention(RetentionPolicy.RUNTIME)
+    @interface List {
+
+        DateRange[] value();
+    }
 }
