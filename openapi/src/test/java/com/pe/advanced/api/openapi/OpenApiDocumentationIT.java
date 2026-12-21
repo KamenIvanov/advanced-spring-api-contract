@@ -154,7 +154,7 @@ class OpenApiDocumentationIT {
         assertEquals("integer", ifMatch.at("/schema/type").asText());
 
         final var catalogue = spec.path("paths").path("/v1/products").path("get");
-        for (var name : Set.of("page", "size", "sort", "direction", "query")) {
+        for (var name : Set.of("page", "size", "sort", "direction", "query", "createdAfter", "createdBefore")) {
             final var flattened = parameter(catalogue, name);
             assertEquals("query", flattened.path("in").asText(), name);
             assertFalse(flattened.path("required").asBoolean(),
@@ -162,6 +162,54 @@ class OpenApiDocumentationIT {
         }
         assertEquals("1", parameter(catalogue, "page").at("/schema/default").asText());
         assertEquals("20", parameter(catalogue, "size").at("/schema/default").asText());
+
+        // The bounds are constraints on the parameter object rather than a sentence in its
+        // description, which is the only reason they are here at all.
+        assertEquals("1", parameter(catalogue, "page").at("/schema/minimum").asText());
+        assertEquals("1", parameter(catalogue, "size").at("/schema/minimum").asText());
+        assertEquals("100", parameter(catalogue, "size").at("/schema/maximum").asText());
+    }
+
+    /**
+     * The rule between the two instants is declared on the class, so no field carries it and the
+     * document cannot state it. A client learns the order from the descriptions and from the 400,
+     * which is a real limit of a specification rather than an oversight here.
+     */
+    @Test
+    void describesTheRangeEndsAsOptionalInstants() {
+        final var catalogue = spec.path("paths").path("/v1/products").path("get");
+
+        for (var name : Set.of("createdAfter", "createdBefore")) {
+            final var parameter = parameter(catalogue, name);
+            assertEquals("string", parameter.at("/schema/type").asText(), name);
+            assertEquals("date-time", parameter.at("/schema/format").asText(), name);
+            assertFalse(parameter.path("required").asBoolean(), name + " narrows a listing and is never required");
+        }
+    }
+
+    /**
+     * A declared schema replaces the one springdoc would have inferred, which is easy to do by
+     * accident: writing {@code @Schema(defaultValue = "1")} to document a default also throws
+     * away the type, and the parameter arrives in the document as a string.
+     * <p>
+     * That is not cosmetic. A {@code minimum} on a string constrains nothing, and an enumeration
+     * without its values becomes a free-text field in every generated client. The earlier test
+     * asserted the defaults and would have passed through all of it.
+     */
+    @Test
+    void keepsTheTypeOfEveryParameterThatDeclaresItsOwnSchema() {
+        final var catalogue = spec.path("paths").path("/v1/products").path("get");
+
+        for (var name : Set.of("page", "size")) {
+            assertEquals("integer", parameter(catalogue, name).at("/schema/type").asText(),
+                    name + " carries a minimum, which constrains nothing unless it is a number");
+        }
+
+        for (var name : Set.of("sort", "direction")) {
+            final var values = parameter(catalogue, name).at("/schema/enum");
+            assertTrue(values.isArray() && !values.isEmpty(),
+                    name + " is a closed set and the document has to list it");
+        }
     }
 
     @Test
@@ -183,18 +231,23 @@ class OpenApiDocumentationIT {
     }
 
     /**
-     * The search parameters are one argument in Java and five query parameters in the document.
+     * The search parameters are one argument in Java, split over a base type and a subtype, and
+     * seven query parameters in the document. The inherited half must flatten exactly like the
+     * declared half.
+     * <p>
      * If springdoc ever stopped flattening them, a client generator would start asking callers to
      * build an object and send it as a single value, which is not what the server reads.
      */
     @Test
     void flattensTheSearchParameterObjectRatherThanPublishingItAsASchema() {
-        assertFalse(spec.at("/components/schemas").has("ProductSearchParametersDto"),
-                "A parameter object must not reach the document as a schema");
+        for (var type : Set.of("ProductSearchParametersDto", "AbstractSearchParametersDto")) {
+            assertFalse(spec.at("/components/schemas").has(type),
+                    "A parameter object must not reach the document as a schema: " + type);
+        }
         final var names = new HashSet<String>();
         spec.path("paths").path("/v1/products").path("get").path("parameters")
                 .forEach(parameter -> names.add(parameter.path("name").asText()));
-        assertEquals(Set.of("page", "size", "sort", "direction", "query"), names);
+        assertEquals(Set.of("page", "size", "sort", "direction", "query", "createdAfter", "createdBefore"), names);
     }
 
     @Test
